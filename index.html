@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>P5 Science: Heat & Evaporation Lab</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0fdf4;
+        }
+        
+        .font-playful {
+            font-family: 'Fredoka', cursive, sans-serif;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        
+        canvas {
+            touch-action: none;
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col min-h-screen bg-slate-50">
+
+    <!-- Header Navbar -->
+    <header class="bg-teal-600 text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-2">
+            <div class="flex items-center space-x-3">
+                <div class="bg-amber-400 p-2 rounded-xl text-teal-900 shadow">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-bold font-playful tracking-wide">P5 Evaporation Lab</h1>
+                    <p class="text-xs text-teal-100 hidden sm:block">Primary Science Simulation: How Heat Energy Affects Evaporation</p>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <nav class="flex bg-teal-700 p-1 rounded-xl text-xs md:text-sm font-medium">
+                <button onclick="switchTab('lab')" id="tab-lab" class="px-3 py-1.5 rounded-lg bg-white text-teal-800 shadow font-semibold transition">
+                    🧪 Interactive Lab
+                </button>
+                <button onclick="switchTab('compare')" id="tab-compare" class="px-3 py-1.5 rounded-lg text-teal-100 hover:text-white hover:bg-teal-600 transition">
+                    ⚖️ Fair Test Mode
+                </button>
+                <button onclick="switchTab('concepts')" id="tab-concepts" class="px-3 py-1.5 rounded-lg text-teal-100 hover:text-white hover:bg-teal-600 transition">
+                    📚 Concept Guide
+                </button>
+                <button onclick="switchTab('quiz')" id="tab-quiz" class="px-3 py-1.5 rounded-lg text-teal-100 hover:text-white hover:bg-teal-600 transition">
+                    ⭐ P5 Quiz
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto p-3 sm:p-5 flex flex-col gap-5">
+
+        <!-- ================= TAB 1: INTERACTIVE LAB ================= -->
+        <section id="view-lab" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Left Panel: Controls & Variables -->
+            <div class="lg:col-span-4 bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between gap-4">
+                <div>
+                    <div class="flex justify-between items-center border-b border-slate-100 pb-3 mb-4">
+                        <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <span>⚙️</span> Experiment Variables
+                        </h2>
+                        <span class="text-xs bg-amber-100 text-amber-800 font-semibold px-2.5 py-1 rounded-full">P5 Syllabus</span>
+                    </div>
+
+                    <!-- 1. Heat Energy Source Control (Primary Factor) -->
+                    <div class="mb-5 bg-amber-50/60 p-3.5 rounded-xl border border-amber-200/60">
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="text-sm font-bold text-amber-900 flex items-center gap-1.5">
+                                🔥 Heat Source / Temperature
+                            </label>
+                            <span id="temp-display" class="font-bold text-amber-700 text-sm">25 °C</span>
+                        </div>
+                        <input type="range" id="slider-temp" min="10" max="95" value="25" class="w-full h-2 bg-amber-200 rounded-lg appearance-none cursor-pointer accent-amber-600">
+                        <div class="flex justify-between text-[11px] text-amber-700 font-medium mt-1">
+                            <span>Cool (10°C)</span>
+                            <span>Warm (40°C)</span>
+                            <span>Very Hot (95°C)</span>
+                        </div>
+                        <p class="text-xs text-amber-800/80 mt-2">
+                            💡 <strong>P5 Science Note:</strong> Higher temperature gives water particles <em>more heat energy</em> to escape faster!
+                        </p>
+                    </div>
+
+                    <!-- 2. Exposed Surface Area Control -->
+                    <div class="mb-5">
+                        <label class="block text-sm font-bold text-slate-700 mb-2">
+                            📐 Container / Exposed Surface Area
+                        </label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="setSurfaceArea('narrow')" id="sa-narrow" class="sa-btn p-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition text-center flex flex-col items-center gap-1">
+                                <div class="w-5 h-8 border-2 border-slate-400 border-t-0 rounded-b"></div>
+                                Narrow
+                            </button>
+                            <button onclick="setSurfaceArea('medium')" id="sa-medium" class="sa-btn p-2 rounded-xl border-2 border-teal-500 bg-teal-50/50 text-xs font-semibold text-teal-800 transition text-center flex flex-col items-center gap-1">
+                                <div class="w-8 h-6 border-2 border-slate-400 border-t-0 rounded-b"></div>
+                                Medium
+                            </button>
+                            <button onclick="setSurfaceArea('wide')" id="sa-wide" class="sa-btn p-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition text-center flex flex-col items-center gap-1">
+                                <div class="w-12 h-4 border-2 border-slate-400 border-t-0 rounded-b"></div>
+                                Wide Tray
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 3. Wind Speed Control -->
+                    <div class="mb-5">
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="text-sm font-bold text-slate-700">
+                                💨 Wind Speed (Fan)
+                            </label>
+                            <span id="wind-display" class="font-bold text-teal-600 text-sm">Off</span>
+                        </div>
+                        <input type="range" id="slider-wind" min="0" max="3" value="0" step="1" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-teal-600">
+                        <div class="flex justify-between text-[11px] text-slate-500 font-medium mt-1">
+                            <span>None</span>
+                            <span>Gentle</span>
+                            <span>Moderate</span>
+                            <span>Strong</span>
+                        </div>
+                    </div>
+
+                    <!-- 4. Humidity Control -->
+                    <div class="mb-2">
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="text-sm font-bold text-slate-700">
+                                💧 Surrounding Humidity
+                            </label>
+                            <span id="humidity-display" class="font-bold text-teal-600 text-sm">50% (Normal)</span>
+                        </div>
+                        <input type="range" id="slider-humidity" min="20" max="95" value="50" step="5" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-teal-600">
+                        <div class="flex justify-between text-[11px] text-slate-500 font-medium mt-1">
+                            <span>Dry (20%)</span>
+                            <span>Normal (50%)</span>
+                            <span>Humid (95%)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Simulation Action Controls -->
+                <div class="pt-3 border-t border-slate-100 flex flex-col gap-2">
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="btn-toggle-sim" onclick="toggleSimulation()" class="py-2.5 px-4 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl shadow transition flex items-center justify-center gap-2">
+                            <span id="sim-icon">▶</span> <span id="sim-btn-text">Start Experiment</span>
+                        </button>
+                        <button onclick="resetSimulation()" class="py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition flex items-center justify-center gap-1">
+                            🔄 Reset
+                        </button>
+                    </div>
+                    <div class="flex items-center justify-between text-xs text-slate-500 bg-slate-100/70 p-2 rounded-lg">
+                        <span>Sim Speed:</span>
+                        <div class="flex gap-1">
+                            <button onclick="setSimSpeed(1)" id="spd-1" class="spd-btn px-2 py-0.5 rounded bg-white shadow font-semibold text-teal-700">1x</button>
+                            <button onclick="setSimSpeed(5)" id="spd-5" class="spd-btn px-2 py-0.5 rounded text-slate-600 hover:bg-white">5x</button>
+                            <button onclick="setSimSpeed(15)" id="spd-15" class="spd-btn px-2 py-0.5 rounded text-slate-600 hover:bg-white">15x</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Middle & Right Panel: Animated Canvas & Real-time Graphs -->
+            <div class="lg:col-span-8 flex flex-col gap-5">
+                
+                <!-- Main Canvas Apparatus Container -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col relative overflow-hidden">
+                    <div class="flex justify-between items-center mb-2 z-10">
+                        <div class="flex items-center gap-3">
+                            <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                                🔬 Science Lab Apparatus
+                            </h3>
+                            <span id="status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">Ready</span>
+                        </div>
+                        
+                        <!-- Toggle Views -->
+                        <div class="flex bg-slate-100 p-0.5 rounded-lg text-xs font-semibold">
+                            <button onclick="setCanvasView('macro')" id="view-macro-btn" class="px-3 py-1 rounded-md bg-white text-slate-800 shadow">Apparatus View</button>
+                            <button onclick="setCanvasView('micro')" id="view-micro-btn" class="px-3 py-1 rounded-md text-slate-600 hover:text-slate-900">🔬 Particle View (P5 Micro)</button>
+                        </div>
+                    </div>
+
+                    <!-- Canvas Wrapper -->
+                    <div class="relative w-full h-[320px] bg-gradient-to-b from-sky-50/50 to-slate-50 rounded-xl overflow-hidden border border-slate-100">
+                        <canvas id="labCanvas" class="w-full h-full block"></canvas>
+                        
+                        <!-- HUD Stats overlay on canvas -->
+                        <div class="absolute top-3 left-3 bg-white/90 backdrop-blur-md p-3 rounded-xl shadow-sm border border-slate-200/80 text-xs flex flex-col gap-1 z-10 pointer-events-none">
+                            <div class="flex justify-between gap-4">
+                                <span class="text-slate-500">Timer:</span>
+                                <span id="hud-timer" class="font-mono font-bold text-slate-800">00:00 min</span>
+                            </div>
+                            <div class="flex justify-between gap-4">
+                                <span class="text-slate-500">Water Volume:</span>
+                                <span id="hud-volume" class="font-bold text-teal-600">100.0 mL</span>
+                            </div>
+                            <div class="flex justify-between gap-4">
+                                <span class="text-slate-500">Evaporation Rate:</span>
+                                <span id="hud-rate" class="font-bold text-amber-600">0.05 mL/min</span>
+                            </div>
+                        </div>
+
+                        <!-- Micro view legend overlay (hidden by default) -->
+                        <div id="micro-legend" class="hidden absolute bottom-3 left-3 right-3 bg-white/90 backdrop-blur-md p-2.5 rounded-xl border border-slate-200 text-xs flex justify-around items-center z-10">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-blue-500 inline-block"></span>
+                                <span>Liquid Water Particles (Slow/Vibrating)</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-amber-400 inline-block animate-ping"></span>
+                                <span>Gaining Heat Energy</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-sky-300 inline-block"></span>
+                                <span>Escaped Water Vapour (Gas)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Real-Time Process Explanation Callout -->
+                    <div class="mt-3 p-3 bg-teal-50/70 border border-teal-200/70 rounded-xl text-xs text-teal-900 flex items-start gap-2.5">
+                        <span class="text-lg">💡</span>
+                        <div>
+                            <span class="font-bold text-teal-950">Observation Helper:</span>
+                            <span id="observation-text">Notice how changing the temperature affects how quickly water molecules gain energy and escape from the surface into the surrounding air.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Real-Time Live Graph -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="font-bold text-slate-800 flex items-center gap-2 text-sm">
+                            📊 Live Evaporation Graph (Water Volume vs. Time)
+                        </h3>
+                        <button onclick="clearGraphData()" class="text-xs text-slate-500 hover:text-red-600 transition">Clear Graph</button>
+                    </div>
+                    <div class="h-44 relative">
+                        <canvas id="chartCanvas"></canvas>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ================= TAB 2: FAIR TEST MODE ================= -->
+        <section id="view-compare" class="hidden flex-col gap-5">
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-amber-900 text-sm flex items-start gap-3">
+                <span class="text-2xl">⚖️</span>
+                <div>
+                    <h3 class="font-bold text-base">P5 Science Skill: Planning a Fair Test</h3>
+                    <p>In a fair test, you must change <strong>ONLY ONE variable</strong> (Independent Variable) at a time, keep all other variables the same (Controlled Variables), and measure the result (Dependent Variable).</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- Setup A -->
+                <div class="bg-white p-5 rounded-2xl border-2 border-blue-200 shadow-sm flex flex-col gap-4">
+                    <div class="flex justify-between items-center border-b pb-2">
+                        <h3 class="font-bold text-blue-800 text-lg">Setup A (Control / Set 1)</h3>
+                        <span class="text-xs font-mono font-semibold bg-blue-100 text-blue-800 px-2.5 py-1 rounded-full" id="setupA-vol">100.0 mL</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 text-xs">
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">🔥 Heat Source Temp:</label>
+                            <select id="a-temp" class="w-full p-2 border rounded-lg bg-slate-50 font-medium">
+                                <option value="20">Cool (20°C)</option>
+                                <option value="40" selected>Warm Lamp (40°C)</option>
+                                <option value="70">Hot Flame (70°C)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">📐 Container Area:</label>
+                            <select id="a-area" class="w-full p-2 border rounded-lg bg-slate-50 font-medium">
+                                <option value="narrow">Narrow Beaker</option>
+                                <option value="medium" selected>Medium Dish</option>
+                                <option value="wide">Wide Tray</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">💨 Wind Speed:</label>
+                            <select id="a-wind" class="w-full p-2 border rounded-lg bg-slate-50 font-medium">
+                                <option value="0" selected>No Wind</option>
+                                <option value="2">Medium Wind</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">💧 Humidity:</label>
+                            <select id="a-humidity" class="w-full p-2 border rounded-lg bg-slate-50 font-medium">
+                                <option value="30">Dry (30%)</option>
+                                <option value="50" selected>Normal (50%)</option>
+                                <option value="80">Humid (80%)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Mini Canvas for Setup A -->
+                    <div class="h-44 bg-slate-50 rounded-xl overflow-hidden border border-slate-200 relative">
+                        <canvas id="canvasA" class="w-full h-full block"></canvas>
+                    </div>
+                </div>
+
+                <!-- Setup B -->
+                <div class="bg-white p-5 rounded-2xl border-2 border-purple-200 shadow-sm flex flex-col gap-4">
+                    <div class="flex justify-between items-center border-b pb-2">
+                        <h3 class="font-bold text-purple-800 text-lg">Setup B (Test / Set 2)</h3>
+                        <span class="text-xs font-mono font-semibold bg-purple-100 text-purple-800 px-2.5 py-1 rounded-full" id="setupB-vol">100.0 mL</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 text-xs">
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">🔥 Heat Source Temp:</label>
+                            <select id="b-temp" class="w-full p-2 border rounded-lg bg-slate-50 font-medium">
+                                <option value="20">Cool (20°C)</option>
+                                <option value="40">Warm Lamp (40°C)</option>
+                                <option value="70" selected>Hot Flame (70°C)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">📐 Container Area:</label>
+                            <select id="b-area" class="w-full p-2 border rounded-lg bg-slate-50 font-medium">
+                                <option value="narrow">Narrow Beaker</option>
+                                <option value="medium" selected>Medium Dish</option>
+                                <option value="wide">Wide Tray</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">💨 Wind Speed:</label>
+                            <select id="b-wind" class="w-full p-2 border rounded-lg bg-slate-50 font-medium">
+                                <option value="0" selected>No Wind</option>
+                                <option value="2">Medium Wind</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">💧 Humidity:</label>
+                            <select id="b-humidity" class="w-full p-2 border rounded-lg bg-slate-50 font-medium">
+                                <option value="30">Dry (30%)</option>
+                                <option value="50" selected>Normal (50%)</option>
+                                <option value="80">Humid (80%)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Mini Canvas for Setup B -->
+                    <div class="h-44 bg-slate-50 rounded-xl overflow-hidden border border-slate-200 relative">
+                        <canvas id="canvasB" class="w-full h-full block"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Comparison Control Panel & Results -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="flex gap-3">
+                    <button id="btn-toggle-compare" onclick="toggleCompareSimulation()" class="py-2.5 px-6 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl shadow transition">
+                        ▶ Start Fair Test Comparison
+                    </button>
+                    <button onclick="resetCompareSimulation()" class="py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition">
+                        🔄 Reset Setups
+                    </button>
+                </div>
+                
+                <div id="compare-outcome-badge" class="text-sm font-semibold text-slate-700 bg-slate-100 px-4 py-2 rounded-xl">
+                    Status: Ready to run comparison test.
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 3: CONCEPT GUIDE ================= -->
+        <section id="view-concepts" class="hidden grid grid-cols-1 md:grid-cols-2 gap-5">
+            
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col gap-3">
+                <div class="flex items-center gap-3 text-teal-700 font-bold text-lg border-b pb-2">
+                    <span class="text-2xl">💧</span>
+                    <h3>What is Evaporation?</h3>
+                </div>
+                <p class="text-sm leading-relaxed text-slate-600">
+                    <strong>Evaporation</strong> is the process where liquid water gains heat energy and changes state into <strong>water vapour</strong> (a gas).
+                </p>
+                <div class="bg-teal-50 p-3 rounded-xl border border-teal-200 text-xs text-teal-900 flex flex-col gap-1">
+                    <span class="font-bold">Key Primary 5 Fact:</span>
+                    <span>Evaporation occurs at <strong>ANY temperature</strong> between 0°C and 100°C, and happens <em>only at the surface</em> of the liquid!</span>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col gap-3">
+                <div class="flex items-center gap-3 text-amber-700 font-bold text-lg border-b pb-2">
+                    <span class="text-2xl">🌡️</span>
+                    <h3>How Heat Affects Evaporation</h3>
+                </div>
+                <ul class="text-sm text-slate-600 space-y-2 list-disc pl-5">
+                    <li>When water is heated, water particles gain <strong>heat energy</strong> and kinetic energy.</li>
+                    <li>Particles move <strong>faster</strong> and overcome attraction to neighboring molecules.</li>
+                    <li>They escape into the surrounding air much <strong>more rapidly</strong>.</li>
+                    <li><strong class="text-amber-800">Higher Temperature = Faster Evaporation Rate!</strong></li>
+                </ul>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col gap-3">
+                <div class="flex items-center gap-3 text-sky-700 font-bold text-lg border-b pb-2">
+                    <span class="text-2xl">⚔️</span>
+                    <h3>Evaporation vs. Boiling (P5 Exam Topic)</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs text-left border-collapse">
+                        <thead>
+                            <tr class="bg-sky-100 text-sky-900">
+                                <th class="p-2 rounded-tl">Property</th>
+                                <th class="p-2">Evaporation</th>
+                                <th class="p-2 rounded-tr">Boiling</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-slate-600">
+                            <tr>
+                                <td class="p-2 font-semibold">Temperature</td>
+                                <td class="p-2">Any temp (0°C - 100°C)</td>
+                                <td class="p-2 font-semibold text-rose-600">Fixed at 100°C</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2 font-semibold">Location</td>
+                                <td class="p-2">Surface of liquid only</td>
+                                <td class="p-2">Throughout liquid (bubbles form)</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2 font-semibold">Speed</td>
+                                <td class="p-2">Slower, gradual process</td>
+                                <td class="p-2">Rapid process</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col gap-3">
+                <div class="flex items-center gap-3 text-purple-700 font-bold text-lg border-b pb-2">
+                    <span class="text-2xl">📋</span>
+                    <h3>4 Factors Affecting Evaporation Rate</h3>
+                </div>
+                <ol class="text-sm text-slate-600 space-y-2 list-decimal pl-5">
+                    <td><strong>Temperature:</strong> Warmer air or heat source increases energy.</td>
+                    <td><strong>Exposed Surface Area:</strong> Larger surface allows more molecules to escape at once.</td>
+                    <td><strong>Presence of Wind:</strong> Wind carries away water vapour, making space for more.</td>
+                    <td><strong>Humidity:</strong> Dry air accelerates evaporation; humid air slows it down.</td>
+                </ol>
+            </div>
+
+        </section>
+
+        <!-- ================= TAB 4: P5 SCIENCE QUIZ ================= -->
+        <section id="view-quiz" class="hidden flex-col gap-5 max-w-3xl mx-auto w-full">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex justify-between items-center mb-4 border-b pb-3">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-800 font-playful">🎯 P5 Science Check for Understanding</h2>
+                        <p class="text-xs text-slate-500">Test your knowledge on heat energy and evaporation!</p>
+                    </div>
+                    <span id="quiz-score" class="font-bold text-teal-700 bg-teal-50 border border-teal-200 px-3 py-1 rounded-xl text-sm">Score: 0 / 0</span>
+                </div>
+
+                <!-- Quiz Questions Container -->
+                <div id="quiz-container" class="flex flex-col gap-6">
+                    <!-- Dynamic Question content inserted here -->
+                </div>
+
+                <div class="mt-6 pt-4 border-t flex justify-between items-center">
+                    <button onclick="resetQuiz()" class="text-xs font-semibold text-slate-500 hover:text-slate-800">Reset Quiz</button>
+                    <button onclick="nextQuizQuestion()" id="btn-next-q" class="py-2 px-5 bg-teal-600 text-white font-bold rounded-xl hover:bg-teal-700 text-sm shadow transition">Next Question ➔</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-3 mt-auto text-center text-xs text-slate-500">
+        Primary 5 Science Interactive Tool • Heat & Evaporation Unit
+    </footer>
+
+    <script>
+        // Simulation State
+        const state = {
+            activeTab: 'lab',
+            isRunning: false,
+            timeSeconds: 0,
+            simSpeed: 1,
+            viewMode: 'macro', // 'macro' or 'micro'
+            
+            // Single Lab Controls
+            waterVolume: 100.0, // initial mL
+            temperature: 25,    // °C
+            surfaceArea: 'medium', // 'narrow', 'medium', 'wide'
+            windSpeed: 0,       // 0, 1, 2, 3
+            humidity: 50,       // %
+            
+            // Particles for micro view
+            particles: [],
+            
+            // Fair test state
+            compareRunning: false,
+            setupA: { vol: 100.0, temp: 40, area: 'medium', wind: 0, humidity: 50 },
+            setupB: { vol: 100.0, temp: 70, area: 'medium', wind: 0, humidity: 50 }
+        };
+
+        // DOM elements cache
+        const el = {};
+
+        // Chart Instance
+        let chartInstance = null;
+        let animationFrameId = null;
+
+        // Init on DOM ready
+        window.addEventListener('DOMContentLoaded', () => {
+            cacheDOM();
+            initChart();
+            setupEventListeners();
+            initParticles();
+            resizeCanvases();
+            renderQuizQuestion(0);
+            
+            // Window resize handler
+            window.addEventListener('resize', resizeCanvases);
+
+            // Start main loop
+            lastFrameTime = performance.now();
+            requestAnimationFrame(simLoop);
+        });
+
+        function cacheDOM() {
+            el.tempSlider = document.getElementById('slider-temp');
+            el.tempDisplay = document.getElementById('temp-display');
+            el.windSlider = document.getElementById('slider-wind');
+            el.windDisplay = document.getElementById('wind-display');
+            el.humiditySlider = document.getElementById('slider-humidity');
+            el.humidityDisplay = document.getElementById('humidity-display');
+            
+            el.hudTimer = document.getElementById('hud-timer');
+            el.hudVolume = document.getElementById('hud-volume');
+            el.hudRate = document.getElementById('hud-rate');
+            el.statusBadge = document.getElementById('status-badge');
+            el.obsText = document.getElementById('observation-text');
+            
+            el.labCanvas = document.getElementById('labCanvas');
+            el.labCtx = el.labCanvas ? el.labCanvas.getContext('2d') : null;
+            
+            el.canvasA = document.getElementById('canvasA');
+            el.ctxA = el.canvasA ? el.canvasA.getContext('2d') : null;
+            el.canvasB = document.getElementById('canvasB');
+            el.ctxB = el.canvasB ? el.canvasB.getContext('2d') : null;
+        }
+
+        function switchTab(tabId) {
+            state.activeTab = tabId;
+            ['lab', 'compare', 'concepts', 'quiz'].forEach(t => {
+                const tabBtn = document.getElementById(`tab-${t}`);
+                const view = document.getElementById(`view-${t}`);
+                if (t === tabId) {
+                    tabBtn.className = "px-3 py-1.5 rounded-lg bg-white text-teal-800 shadow font-semibold transition";
+                    view.classList.remove('hidden');
+                    if (t === 'compare') view.classList.add('flex');
+                    if (t === 'quiz') view.classList.add('flex');
+                } else {
+                    tabBtn.className = "px-3 py-1.5 rounded-lg text-teal-100 hover:text-white hover:bg-teal-600 transition";
+                    view.classList.add('hidden');
+                    if (t === 'compare') view.classList.remove('flex');
+                    if (t === 'quiz') view.classList.remove('flex');
+                }
+            });
+            setTimeout(resizeCanvases, 50);
+        }
+
+        function setSurfaceArea(type) {
+            state.surfaceArea = type;
+            document.querySelectorAll('.sa-btn').forEach(btn => {
+                btn.className = "sa-btn p-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition text-center flex flex-col items-center gap-1";
+            });
+            const activeBtn = document.getElementById(`sa-${type}`);
+            if (activeBtn) {
+                activeBtn.className = "sa-btn p-2 rounded-xl border-2 border-teal-500 bg-teal-50/50 text-xs font-semibold text-teal-800 transition text-center flex flex-col items-center gap-1";
+            }
+            updateObservationText();
+        }
+
+        function setCanvasView(view) {
+            state.viewMode = view;
+            const macroBtn = document.getElementById('view-macro-btn');
+            const microBtn = document.getElementById('view-micro-btn');
+            const microLegend = document.getElementById('micro-legend');
+
+            if (view === 'macro') {
+                macroBtn.className = "px-3 py-1 rounded-md bg-white text-slate-800 shadow";
+                microBtn.className = "px-3 py-1 rounded-md text-slate-600 hover:text-slate-900";
+                microLegend.classList.add('hidden');
+            } else {
+                microBtn.className = "px-3 py-1 rounded-md bg-white text-teal-800 shadow";
+                macroBtn.className = "px-3 py-1 rounded-md text-slate-600 hover:text-slate-900";
+                microLegend.classList.remove('hidden');
+            }
+        }
+
+        function setSimSpeed(speed) {
+            state.simSpeed = speed;
+            document.querySelectorAll('.spd-btn').forEach(b => {
+                b.className = "spd-btn px-2 py-0.5 rounded text-slate-600 hover:bg-white";
+            });
+            const active = document.getElementById(`spd-${speed}`);
+            if (active) {
+                active.className = "spd-btn px-2 py-0.5 rounded bg-white shadow font-semibold text-teal-700";
+            }
+        }
+
+        function calculateEvaporationRate(temp, areaType, wind, humidity) {
+            // Base evaporation rate (mL per second)
+            let baseRate = 0.02;
+
+            // Temperature multiplier (Exponential effect as heat increases kinetic energy)
+            // 10°C -> 0.5x, 25°C -> 1.0x, 60°C -> 3.2x, 90°C -> 7.5x
+            let tempFactor = Math.pow(1.03, temp - 25);
+
+            // Area multiplier
+            let areaFactor = 1.0;
+            if (areaType === 'narrow') areaFactor = 0.5;
+            if (areaType === 'wide') areaFactor = 2.2;
+
+            // Wind factor
+            let windFactor = 1.0 + (wind * 0.4);
+
+            // Humidity factor (high humidity slows evaporation)
+            let humidityFactor = 1.2 - (humidity / 100);
+
+            return Math.max(0.001, baseRate * tempFactor * areaFactor * windFactor * humidityFactor);
+        }
+
+        function updateObservationText() {
+            let rate = calculateEvaporationRate(state.temperature, state.surfaceArea, state.windSpeed, state.humidity) * 60; // mL/min
+            
+            let message = "";
+            if (state.temperature > 60) {
+                message = `🔥 High Heat! Water particles gain high kinetic energy and jump off the surface rapidly. Evaporation rate is extremely fast (${rate.toFixed(2)} mL/min).`;
+            } else if (state.temperature < 20) {
+                message = `❄️ Low Heat! Water particles have less energy, so fewer particles can escape into the air (${rate.toFixed(2)} mL/min).`;
+            } else {
+                message = `☀️ Moderate Heat. Water molecules steadily absorb heat energy from surroundings and evaporate at ${rate.toFixed(2)} mL/min.`;
+            }
+            if (el.obsText) el.obsText.textContent = message;
+        }
+
+        function setupEventListeners() {
+            el.tempSlider.addEventListener('input', (e) => {
+                state.temperature = parseInt(e.target.value);
+                el.tempDisplay.textContent = `${state.temperature} °C`;
+                updateObservationText();
+            });
+
+            el.windSlider.addEventListener('input', (e) => {
+                state.windSpeed = parseInt(e.target.value);
+                const labels = ["Off", "Gentle", "Moderate", "Strong"];
+                el.windDisplay.textContent = labels[state.windSpeed];
+                updateObservationText();
+            });
+
+            el.humiditySlider.addEventListener('input', (e) => {
+                state.humidity = parseInt(e.target.value);
+                el.humidityDisplay.textContent = `${state.humidity}%`;
+                updateObservationText();
+            });
+        }
+
+        function toggleSimulation() {
+            state.isRunning = !state.isRunning;
+            const btnText = document.getElementById('sim-btn-text');
+            const icon = document.getElementById('sim-icon');
+            
+            if (state.isRunning) {
+                btnText.textContent = "Pause";
+                icon.textContent = "⏸";
+                el.statusBadge.textContent = "Running";
+                el.statusBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 animate-pulse";
+            } else {
+                btnText.textContent = "Resume";
+                icon.textContent = "▶";
+                el.statusBadge.textContent = "Paused";
+                el.statusBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800";
+            }
+        }
+
+        function resetSimulation() {
+            state.isRunning = false;
+            state.timeSeconds = 0;
+            state.waterVolume = 100.0;
+            
+            document.getElementById('sim-btn-text').textContent = "Start Experiment";
+            document.getElementById('sim-icon').textContent = "▶";
+            el.statusBadge.textContent = "Ready";
+            el.statusBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600";
+            
+            updateHUD(0);
+            resetChartData();
+            initParticles();
+        }
+
+        function resizeCanvases() {
+            [el.labCanvas, el.canvasA, el.canvasB].forEach(canvas => {
+                if (canvas && canvas.parentElement) {
+                    canvas.width = canvas.parentElement.clientWidth;
+                    canvas.height = canvas.parentElement.clientHeight;
+                }
+            });
+        }
+
+        function initParticles() {
+            state.particles = [];
+            const count = 60;
+            for (let i = 0; i < count; i++) {
+                state.particles.push({
+                    x: Math.random(),
+                    y: 0.5 + Math.random() * 0.4, // lower half of liquid
+                    vx: (Math.random() - 0.5) * 0.005,
+                    vy: (Math.random() - 0.5) * 0.005,
+                    state: 'liquid', // 'liquid', 'gaining', 'escaped'
+                    tempGained: 0
+                });
+            }
+        }
+
+        let lastFrameTime = 0;
+
+        function simLoop(timestamp) {
+            const dt = (timestamp - lastFrameTime) / 1000;
+            lastFrameTime = timestamp;
+
+            if (state.isRunning && state.waterVolume > 0) {
+                // Advance timer
+                const deltaSimTime = dt * state.simSpeed;
+                state.timeSeconds += deltaSimTime;
+
+                // Calculate loss
+                const ratePerSec = calculateEvaporationRate(state.temperature, state.surfaceArea, state.windSpeed, state.humidity);
+                state.waterVolume = Math.max(0, state.waterVolume - (ratePerSec * deltaSimTime));
+
+                // Update HUD & Chart
+                updateHUD(ratePerSec);
+                recordChartPoint(state.timeSeconds / 60, state.waterVolume);
+
+                if (state.waterVolume === 0) {
+                    state.isRunning = false;
+                    el.statusBadge.textContent = "Water Evaporated Entirely!";
+                    el.statusBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-100 text-teal-800";
+                }
+            }
+
+            // Fair test simulation update
+            if (state.compareRunning) {
+                updateCompareSim(dt);
+            }
+
+            // Draw canvases
+            drawMainCanvas();
+            drawCompareCanvases();
+
+            requestAnimationFrame(simLoop);
+        }
+
+        function updateHUD(ratePerSec) {
+            const mins = Math.floor(state.timeSeconds / 60);
+            const secs = Math.floor(state.timeSeconds % 60);
+            el.hudTimer.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')} min`;
+            el.hudVolume.textContent = `${state.waterVolume.toFixed(1)} mL`;
+            
+            const ratePerMin = ratePerSec * 60;
+            el.hudRate.textContent = `${ratePerMin.toFixed(2)} mL/min`;
+        }
+
+        function drawMainCanvas() {
+            const ctx = el.labCtx;
+            const w = el.labCanvas.width;
+            const h = el.labCanvas.height;
+
+            if (!ctx || w === 0) return;
+
+            ctx.clearRect(0, 0, w, h);
+
+            if (state.viewMode === 'macro') {
+                drawMacroApparatus(ctx, w, h, state.temperature, state.surfaceArea, state.waterVolume, state.windSpeed);
+            } else {
+                drawMicroParticleView(ctx, w, h, state.temperature, state.waterVolume);
+            }
+        }
+
+        function drawMacroApparatus(ctx, w, h, temp, areaType, volume, wind) {
+            const centerX = w / 2;
+            const containerBottom = h - 50;
+
+            // Container Width Dimensions based on Surface Area
+            let containerWidth = 140;
+            if (areaType === 'narrow') containerWidth = 80;
+            if (areaType === 'wide') containerWidth = 240;
+
+            const containerHeight = 150;
+            const leftX = centerX - containerWidth / 2;
+            const rightX = centerX + containerWidth / 2;
+
+            // 1. Draw Heat Source (Flame/Lamp underneath)
+            const heatY = containerBottom + 10;
+            const heatIntensity = (temp - 10) / 85; // 0 to 1
+
+            if (heatIntensity > 0.05) {
+                // Glow effect
+                const glowGradient = ctx.createRadialGradient(centerX, heatY + 15, 5, centerX, heatY + 15, 60);
+                glowGradient.addColorStop(0, `rgba(245, 158, 11, ${0.4 * heatIntensity})`);
+                glowGradient.addColorStop(1, 'rgba(245, 158, 11, 0)');
+                ctx.fillStyle = glowGradient;
+                ctx.beginPath();
+                ctx.arc(centerX, heatY + 15, 60, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Flame / Burner graphics
+                const flameHeight = 20 + heatIntensity * 25;
+                ctx.fillStyle = temp > 60 ? '#ef4444' : '#f59e0b';
+                ctx.beginPath();
+                ctx.moveTo(centerX - 15, heatY + 30);
+                ctx.quadraticCurveTo(centerX - 5, heatY + 30 - flameHeight, centerX, heatY + 30 - flameHeight - 5);
+                ctx.quadraticCurveTo(centerX + 5, heatY + 30 - flameHeight, centerX + 15, heatY + 30);
+                ctx.closePath();
+                ctx.fill();
+
+                // Inner hot core
+                ctx.fillStyle = '#fef08a';
+                ctx.beginPath();
+                ctx.moveTo(centerX - 7, heatY + 30);
+                ctx.quadraticCurveTo(centerX, heatY + 30 - flameHeight * 0.6, centerX + 7, heatY + 30);
+                ctx.fill();
+            }
+
+            // Stand/Base
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(centerX - containerWidth / 2 - 15, containerBottom + 8);
+            ctx.lineTo(centerX + containerWidth / 2 + 15, containerBottom + 8);
+            ctx.stroke();
+
+            // 2. Draw Water inside container
+            const waterMaxHeight = 110;
+            const currentWaterHeight = (volume / 100) * waterMaxHeight;
+            const waterTopY = containerBottom - currentWaterHeight;
+
+            if (volume > 0) {
+                // Water body gradient
+                const waterGrad = ctx.createLinearGradient(0, waterTopY, 0, containerBottom);
+                waterGrad.addColorStop(0, '#38bdf8');
+                waterGrad.addColorStop(1, '#0284c7');
+
+                ctx.fillStyle = waterGrad;
+                ctx.beginPath();
+                ctx.rect(leftX + 3, waterTopY, containerWidth - 6, currentWaterHeight);
+                ctx.fill();
+
+                // Water surface line / gentle wave
+                ctx.strokeStyle = '#bae6fd';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                const waveOffset = Math.sin(Date.now() / 200) * 2;
+                ctx.moveTo(leftX + 3, waterTopY + waveOffset);
+                ctx.lineTo(rightX - 3, waterTopY - waveOffset);
+                ctx.stroke();
+            }
+
+            // 3. Draw Glassware Container
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(leftX, containerBottom - containerHeight);
+            ctx.lineTo(leftX, containerBottom);
+            ctx.lineTo(rightX, containerBottom);
+            ctx.lineTo(rightX, containerBottom - containerHeight);
+            ctx.stroke();
+
+            // Beaker Markings
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.6)';
+            ctx.lineWidth = 1.5;
+            for (let i = 1; i <= 4; i++) {
+                const markY = containerBottom - (i * (containerHeight / 5));
+                ctx.beginPath();
+                ctx.moveTo(leftX + 3, markY);
+                ctx.lineTo(leftX + 15, markY);
+                ctx.stroke();
+            }
+
+            // 4. Draw Rising Water Vapour / Steam Particles
+            if (state.isRunning && volume > 0) {
+                const particleCount = Math.ceil(temp / 10);
+                ctx.fillStyle = 'rgba(186, 230, 253, 0.7)';
+                
+                for (let i = 0; i < particleCount; i++) {
+                    const time = Date.now() / 400 + i;
+                    const px = leftX + 10 + Math.abs((Math.sin(time + i * 3) * (containerWidth - 20)));
+                    const py = waterTopY - ((time * 30 + i * 20) % 80);
+                    const size = 3 + (waterTopY - py) / 20;
+
+                    ctx.beginPath();
+                    ctx.arc(px, py, Math.max(1, size), 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            // 5. Draw Wind Effect (Fan lines) if enabled
+            if (wind > 0) {
+                ctx.strokeStyle = 'rgba(14, 165, 233, 0.4)';
+                ctx.lineWidth = 2;
+                const fanOffset = (Date.now() / 10) % 40;
+                
+                for (let i = 0; i < wind * 2; i++) {
+                    const y = waterTopY - 20 - (i * 15);
+                    ctx.beginPath();
+                    ctx.moveTo(leftX - 40 + fanOffset, y);
+                    ctx.lineTo(leftX + containerWidth + 20 + fanOffset, y);
+                    ctx.stroke();
+                }
+            }
+
+            // Thermometer in liquid
+            drawThermometer(ctx, rightX - 25, containerBottom - containerHeight + 10, 80, temp);
+        }
+
+        function drawThermometer(ctx, x, y, height, temp) {
+            // Glass tube
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(x, y, 10, height, 5);
+            ctx.fill();
+            ctx.stroke();
+
+            // Red Mercury column
+            const mercuryHeight = (temp / 100) * (height - 15);
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.rect(x + 2, y + height - 5 - mercuryHeight, 6, mercuryHeight);
+            ctx.fill();
+
+            // Bulb at bottom
+            ctx.beginPath();
+            ctx.arc(x + 5, y + height - 2, 7, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function drawMicroParticleView(ctx, w, h, temp, volume) {
+            ctx.fillStyle = '#0f172a'; // dark microscope view bg
+            ctx.fillRect(0, 0, w, h);
+
+            // Microscope Ring Outer
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 8;
+            ctx.beginPath();
+            ctx.arc(w/2, h/2, Math.min(w, h)/2 - 10, 0, Math.PI * 2);
+            ctx.stroke();
+
+            const speedFactor = 0.5 + (temp / 30);
+            const waterLevelY = h * 0.45;
+
+            // Draw Liquid region boundary
+            ctx.fillStyle = 'rgba(14, 165, 233, 0.25)';
+            ctx.fillRect(20, waterLevelY, w - 40, h - waterLevelY - 20);
+
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.6)';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(20, waterLevelY);
+            ctx.lineTo(w - 20, waterLevelY);
+            ctx.stroke();
+            ctx.setLineDash([]); // reset
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '11px sans-serif';
+            ctx.fillText("AIR (WATER VAPOUR GAS)", 30, waterLevelY - 15);
+            ctx.fillText("LIQUID WATER SURFACE", 30, waterLevelY + 20);
+
+            // Update & Render Molecules
+            state.particles.forEach(p => {
+                // Update particle positions
+                p.x += p.vx * speedFactor;
+                p.y += p.vy * speedFactor;
+
+                // Bounce off liquid bounds or escape
+                const px = p.x * (w - 80) + 40;
+                const py = p.y * (h - 60) + 30;
+
+                // Check escape condition (heat energy gives escape speed)
+                if (py < waterLevelY && p.state === 'liquid') {
+                    if (Math.random() < (temp / 150)) {
+                        p.state = 'escaped';
+                    } else {
+                        p.vy *= -1; // reflected back into liquid
+                    }
+                }
+
+                // Keep inside bounds
+                if (p.x < 0.05 || p.x > 0.95) p.vx *= -1;
+                if (p.y > 0.9) p.vy *= -1;
+                if (p.state === 'escaped' && p.y < 0.1) {
+                    // Respawn at bottom as liquid
+                    p.y = 0.8;
+                    p.state = 'liquid';
+                }
+
+                // Particle style based on state
+                ctx.beginPath();
+                if (p.state === 'escaped') {
+                    ctx.fillStyle = '#7dd3fc'; // Light blue vapour
+                    ctx.arc(px, py, 6, 0, Math.PI * 2);
+                } else {
+                    // Liquid molecule
+                    ctx.fillStyle = temp > 60 ? '#f59e0b' : '#38bdf8';
+                    ctx.arc(px, py, 7, 0, Math.PI * 2);
+                }
+                ctx.fill();
+
+                // Draw heat vibration glow if hot
+                if (temp > 50 && p.state === 'liquid') {
+                    ctx.strokeStyle = 'rgba(245, 158, 11, 0.4)';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(px, py, 10 + Math.sin(Date.now()/50)*2, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+            });
+        }
+
+        function toggleCompareSimulation() {
+            state.compareRunning = !state.compareRunning;
+            const btn = document.getElementById('btn-toggle-compare');
+            if (state.compareRunning) {
+                btn.textContent = "⏸ Pause Comparison";
+                btn.className = "py-2.5 px-6 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl shadow transition";
+            } else {
+                btn.textContent = "▶ Resume Comparison";
+                btn.className = "py-2.5 px-6 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl shadow transition";
+            }
+        }
+
+        function resetCompareSimulation() {
+            state.compareRunning = false;
+            state.setupA.vol = 100.0;
+            state.setupB.vol = 100.0;
+            document.getElementById('btn-toggle-compare').textContent = "▶ Start Fair Test Comparison";
+            document.getElementById('btn-toggle-compare').className = "py-2.5 px-6 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl shadow transition";
+            document.getElementById('compare-outcome-badge').textContent = "Status: Reset complete. Ready to run.";
+            document.getElementById('setupA-vol').textContent = "100.0 mL";
+            document.getElementById('setupB-vol').textContent = "100.0 mL";
+        }
+
+        function updateCompareSim(dt) {
+            // Read inputs from DOM for Setup A
+            state.setupA.temp = parseInt(document.getElementById('a-temp').value);
+            state.setupA.area = document.getElementById('a-area').value;
+            state.setupA.wind = parseInt(document.getElementById('a-wind').value);
+            state.setupA.humidity = parseInt(document.getElementById('a-humidity').value);
+
+            // Read inputs for Setup B
+            state.setupB.temp = parseInt(document.getElementById('b-temp').value);
+            state.setupB.area = document.getElementById('b-area').value;
+            state.setupB.wind = parseInt(document.getElementById('b-wind').value);
+            state.setupB.humidity = parseInt(document.getElementById('b-humidity').value);
+
+            // Calculate rates
+            const rateA = calculateEvaporationRate(state.setupA.temp, state.setupA.area, state.setupA.wind, state.setupA.humidity) * 3;
+            const rateB = calculateEvaporationRate(state.setupB.temp, state.setupB.area, state.setupB.wind, state.setupB.humidity) * 3;
+
+            state.setupA.vol = Math.max(0, state.setupA.vol - rateA * dt);
+            state.setupB.vol = Math.max(0, state.setupB.vol - rateB * dt);
+
+            document.getElementById('setupA-vol').textContent = `${state.setupA.vol.toFixed(1)} mL`;
+            document.getElementById('setupB-vol').textContent = `${state.setupB.vol.toFixed(1)} mL`;
+
+            // Comparison badge result evaluation
+            const badge = document.getElementById('compare-outcome-badge');
+            if (state.setupA.vol < state.setupB.vol) {
+                badge.textContent = "🏆 Setup A is evaporating FASTER than Setup B!";
+            } else if (state.setupB.vol < state.setupA.vol) {
+                badge.textContent = "🏆 Setup B is evaporating FASTER than Setup A!";
+            } else {
+                badge.textContent = "⚖️ Setup A and B are evaporating at the EXACT SAME rate!";
+            }
+        }
+
+        function drawCompareCanvases() {
+            if (state.activeTab !== 'compare') return;
+
+            if (el.ctxA && el.canvasA) {
+                el.ctxA.clearRect(0, 0, el.canvasA.width, el.canvasA.height);
+                drawMacroApparatus(el.ctxA, el.canvasA.width, el.canvasA.height, state.setupA.temp, state.setupA.area, state.setupA.vol, state.setupA.wind);
+            }
+
+            if (el.ctxB && el.canvasB) {
+                el.ctxB.clearRect(0, 0, el.canvasB.width, el.canvasB.height);
+                drawMacroApparatus(el.ctxB, el.canvasB.width, el.canvasB.height, state.setupB.temp, state.setupB.area, state.setupB.vol, state.setupB.wind);
+            }
+        }
+
+        function initChart() {
+            const chartCanvas = document.getElementById('chartCanvas');
+            if (!chartCanvas) return;
+
+            const ctx = chartCanvas.getContext('2d');
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Water Volume (mL)',
+                        data: [],
+                        borderColor: '#0284c7',
+                        backgroundColor: 'rgba(56, 189, 248, 0.15)',
+                        fill: true,
+                        tension: 0.2,
+                        pointRadius: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: false,
+                    scales: {
+                        x: {
+                            title: { display: true, text: 'Time (Minutes)', font: { size: 11 } },
+                            ticks: { maxTicksLimit: 8 }
+                        },
+                        y: {
+                            title: { display: true, text: 'Volume (mL)', font: { size: 11 } },
+                            min: 0,
+                            max: 100
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        function recordChartPoint(timeMin, vol) {
+            if (!chartInstance) return;
+            const timeLabel = timeMin.toFixed(1);
+            
+            // Limit points density
+            const labels = chartInstance.data.labels;
+            if (labels.length === 0 || parseFloat(labels[labels.length - 1]) < parseFloat(timeLabel) - 0.1) {
+                labels.push(timeLabel);
+                chartInstance.data.datasets[0].data.push(vol);
+                if (labels.length > 50) {
+                    labels.shift();
+                    chartInstance.data.datasets[0].data.shift();
+                }
+                chartInstance.update();
+            }
+        }
+
+        function resetChartData() {
+            if (!chartInstance) return;
+            chartInstance.data.labels = [];
+            chartInstance.data.datasets[0].data = [];
+            chartInstance.update();
+        }
+
+        function clearGraphData() {
+            resetChartData();
+        }
+
+        const quizQuestions = [
+            {
+                q: "What happens to liquid water molecules when heat energy is added to them?",
+                options: [
+                    "They lose kinetic energy and slow down.",
+                    "They gain heat energy, move faster, and escape as water vapour.",
+                    "They turn into ice particles.",
+                    "They shrink in size and disappear forever."
+                ],
+                correct: 1,
+                explanation: "Correct! Heat energy increases the kinetic energy of water molecules, allowing them to move faster and escape the liquid surface as gas (water vapour)."
+            },
+            {
+                q: "At what temperature does evaporation of water take place?",
+                options: [
+                    "Only at exactly 100 °C.",
+                    "Only when exposed to direct sunlight.",
+                    "At any temperature between 0 °C and 100 °C.",
+                    "Only at 0 °C."
+                ],
+                correct: 2,
+                explanation: "Great job! Unlike boiling (which happens fixed at 100 °C), evaporation can occur at ANY temperature below 100 °C!"
+            },
+            {
+                q: "Primary 5 student Siti wants to test if heat affects evaporation speed. She sets up Beaker A (hot) and Beaker B (cold). What variable MUST she keep the same for a fair test?",
+                options: [
+                    "The temperature of the water.",
+                    "The starting volume of water and container size.",
+                    "The color of the beakers.",
+                    "The time of day she sleeps."
+                ],
+                correct: 1,
+                explanation: "Spot on! In a fair test, you change ONLY ONE variable (Temperature) and keep all other variables (Starting volume, surface area, wind) controlled!"
+            },
+            {
+                q: "Which of the following setup changes will cause water to evaporate the FASTEST?",
+                options: [
+                    "Cool temperature, narrow tube, no wind.",
+                    "High temperature, wide shallow tray, strong wind.",
+                    "High temperature, narrow covered bottle.",
+                    "Cool temperature, wide dish, high humidity."
+                ],
+                correct: 1,
+                explanation: "Awesome! High temperature + Large exposed surface area + Strong wind creates the absolute fastest rate of evaporation."
+            }
+        ];
+
+        let currentQIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        function renderQuizQuestion(index) {
+            const container = document.getElementById('quiz-container');
+            const qData = quizQuestions[index];
+            answered = false;
+
+            container.innerHTML = `
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <span class="text-xs font-bold text-teal-700 bg-teal-100 px-2.5 py-1 rounded-full uppercase">Question ${index + 1} of ${quizQuestions.length}</span>
+                    <h3 class="text-base font-bold text-slate-800 mt-2">${qData.q}</h3>
+                </div>
+
+                <div class="grid grid-cols-1 gap-2.5">
+                    ${qData.options.map((opt, i) => `
+                        <button onclick="checkAnswer(${i})" id="opt-${i}" class="w-full text-left p-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 font-medium text-sm transition flex items-center justify-between">
+                            <span>${opt}</span>
+                            <span id="mark-${i}" class="text-lg"></span>
+                        </button>
+                    `).join('')}
+                </div>
+
+                <div id="quiz-feedback" class="hidden p-4 rounded-xl text-xs font-medium leading-relaxed"></div>
+            `;
+        }
+
+        function checkAnswer(selectedOption) {
+            if (answered) return;
+            answered = true;
+
+            const qData = quizQuestions[currentQIndex];
+            const feedbackEl = document.getElementById('quiz-feedback');
+
+            if (selectedOption === qData.correct) {
+                score++;
+                document.getElementById(`opt-${selectedOption}`).className = "w-full text-left p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-bold text-sm transition";
+                document.getElementById(`mark-${selectedOption}`).textContent = "✅";
+                
+                feedbackEl.className = "p-4 rounded-xl text-xs font-medium leading-relaxed bg-emerald-100 text-emerald-900 border border-emerald-300";
+                feedbackEl.innerHTML = `<strong>Correct! 🎉</strong> ${qData.explanation}`;
+            } else {
+                document.getElementById(`opt-${selectedOption}`).className = "w-full text-left p-3.5 rounded-xl border-2 border-rose-400 bg-rose-50 text-rose-900 font-medium text-sm transition";
+                document.getElementById(`mark-${selectedOption}`).textContent = "❌";
+
+                document.getElementById(`opt-${qData.correct}`).className = "w-full text-left p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-bold text-sm transition";
+                document.getElementById(`mark-${qData.correct}`).textContent = "✅";
+
+                feedbackEl.className = "p-4 rounded-xl text-xs font-medium leading-relaxed bg-rose-100 text-rose-900 border border-rose-300";
+                feedbackEl.innerHTML = `<strong>Not quite!</strong> ${qData.explanation}`;
+            }
+
+            feedbackEl.classList.remove('hidden');
+            document.getElementById('quiz-score').textContent = `Score: ${score} / ${quizQuestions.length}`;
+        }
+
+        function nextQuizQuestion() {
+            if (currentQIndex < quizQuestions.length - 1) {
+                currentQIndex++;
+                renderQuizQuestion(currentQIndex);
+            } else {
+                const container = document.getElementById('quiz-container');
+                container.innerHTML = `
+                    <div class="text-center py-8 bg-teal-50 rounded-2xl border border-teal-200 flex flex-col items-center gap-3">
+                        <span class="text-5xl">🌟</span>
+                        <h3 class="text-2xl font-bold text-teal-900 font-playful">Quiz Completed!</h3>
+                        <p class="text-sm text-teal-800">You scored <strong>${score} out of ${quizQuestions.length}</strong>.</p>
+                        <button onclick="resetQuiz()" class="mt-2 py-2.5 px-6 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl shadow text-sm">
+                            Try Again 🔄
+                        </button>
+                    </div>
+                `;
+                document.getElementById('btn-next-q').classList.add('hidden');
+            }
+        }
+
+        function resetQuiz() {
+            currentQIndex = 0;
+            score = 0;
+            document.getElementById('quiz-score').textContent = `Score: 0 / ${quizQuestions.length}`;
+            document.getElementById('btn-next-q').classList.remove('hidden');
+            renderQuizQuestion(0);
+        }
+    </script>
+</body>
+</html>
